@@ -1,26 +1,27 @@
+
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.intellijthemes.FlatLightFlatIJTheme;
+import controller.LoginController;
+import view.LoginFrame;
 
-import controller.MahasiswaController;
-import view.MahasiswaFrame;
-
-public class EduCoreApp{
+public class EduCoreApp {
 
     public static void main(String[] args) {
+
         try {
-            UIManager.setLookAndFeel(new FlatLightFlatIJTheme());
-        } catch (Exception ex) {
-            System.err.println("Gagal mengatur tema FlatLaf");
+            UIManager.setLookAndFeel(
+                new FlatLightFlatIJTheme()
+            );
+        } catch (Exception e) {
+            System.err.println("Gagal mengatur tema.");
         }
 
         SwingUtilities.invokeLater(() -> {
-            MahasiswaFrame frame = new MahasiswaFrame();
-            new MahasiswaController(frame);
+            LoginFrame frame = new LoginFrame();
+            new LoginController(frame);
             frame.setVisible(true);
         });
     }
-
 }
-
