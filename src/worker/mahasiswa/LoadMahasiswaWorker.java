@@ -1,19 +1,17 @@
 package worker.mahasiswa;
 
+import api.MahasiswaApiClient;
 import java.util.List;
-
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
-
-import api.MahasiswaApiClient;
 import model.Mahasiswa;
-import view.MahasiswaFrame;
+import view.PinjambuFrame;
 
 public class LoadMahasiswaWorker extends SwingWorker<List<Mahasiswa>, Void> {
-    private final MahasiswaFrame frame;
+    private final PinjambuFrame frame;
     private final MahasiswaApiClient mahasiswaApiClient;
 
-    public LoadMahasiswaWorker(MahasiswaFrame frame, MahasiswaApiClient mahasiswaApiClient) {
+    public LoadMahasiswaWorker(PinjambuFrame frame, MahasiswaApiClient mahasiswaApiClient) {
         this.frame = frame;
         this.mahasiswaApiClient = mahasiswaApiClient;
         frame.getProgressBar().setIndeterminate(true);

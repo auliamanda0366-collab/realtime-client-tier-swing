@@ -18,14 +18,14 @@ import api.MahasiswaApiClient;
 import api.WebSocketClientHandler;
 import model.Mahasiswa;
 import view.MahasiswaDialog;
-import view.MahasiswaFrame;
+import view.PinjambuFrame;
 import worker.mahasiswa.DeleteMahasiswaWorker;
 import worker.mahasiswa.LoadMahasiswaWorker;
 import worker.mahasiswa.SaveMahasiswaWorker;
 import worker.mahasiswa.UpdateMahasiswaWorker;
 
 public class MahasiswaController {
-    private final MahasiswaFrame frame;
+    private final PinjambuFrame frame;
     private final MahasiswaApiClient mahasiswaApiClient = new MahasiswaApiClient();
 
     private List<Mahasiswa> allMahasiswa = new ArrayList<>();
@@ -33,7 +33,7 @@ public class MahasiswaController {
 
     private WebSocketClientHandler wsClient;
 
-    public MahasiswaController(MahasiswaFrame frame) {
+    public MahasiswaController(PinjambuFrame frame) {
         this.frame = frame;
         setupEventListeners();
         setupWebSocket();

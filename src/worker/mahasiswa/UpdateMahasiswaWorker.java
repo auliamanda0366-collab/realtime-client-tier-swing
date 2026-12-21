@@ -1,18 +1,17 @@
 package worker.mahasiswa;
 
+import api.MahasiswaApiClient;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
-
-import api.MahasiswaApiClient;
 import model.Mahasiswa;
-import view.MahasiswaFrame;
+import view.PinjambuFrame;
 
 public class UpdateMahasiswaWorker extends SwingWorker<Void, Void> {
-    private final MahasiswaFrame frame;
+    private final PinjambuFrame frame;
     private final MahasiswaApiClient mahasiswaApiClient;
     private final Mahasiswa mahasiswa;
 
-    public UpdateMahasiswaWorker(MahasiswaFrame frame, MahasiswaApiClient mahasiswaApiClient, Mahasiswa mahasiswa) {
+    public UpdateMahasiswaWorker(PinjambuFrame frame, MahasiswaApiClient mahasiswaApiClient, Mahasiswa mahasiswa) {
         this.frame = frame;
         this.mahasiswaApiClient = mahasiswaApiClient;
         this.mahasiswa = mahasiswa;

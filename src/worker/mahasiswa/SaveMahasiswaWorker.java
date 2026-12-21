@@ -5,14 +5,14 @@ import javax.swing.SwingWorker;
 
 import api.MahasiswaApiClient;
 import model.Mahasiswa;
-import view.MahasiswaFrame;
+import view.PinjambuFrame;
 
 public class SaveMahasiswaWorker extends SwingWorker<Void, Void> {
-    private final MahasiswaFrame frame;
+    private final PinjambuFrame frame;
     private final MahasiswaApiClient mahasiswaApiClient;
     private final Mahasiswa mahasiswa;
 
-    public SaveMahasiswaWorker(MahasiswaFrame frame, MahasiswaApiClient mahasiswaApiClient, Mahasiswa mahasiswa) {
+    public SaveMahasiswaWorker(PinjambuFrame frame, MahasiswaApiClient mahasiswaApiClient, Mahasiswa mahasiswa) {
         this.frame = frame;
         this.mahasiswaApiClient = mahasiswaApiClient;
         this.mahasiswa = mahasiswa;
