@@ -1,6 +1,11 @@
 
 package view;
 
+import api.ApiClient;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -9,25 +14,81 @@ public class DashboardFrame extends JFrame {
 
     private JButton logoutButton = new JButton("Logout");
 
+    // Label statistik
+    private JLabel totalBukuValue;
+    private JLabel anggotaAktifValue;
+    private JLabel sedangDipinjamValue;
+    private JLabel terlambatValue;
+
+    // Model tabel transaksi
+    private DefaultTableModel transactionModel;
+
     public DashboardFrame() {
+
         setTitle("PINJAMBU - Dashboard");
         setSize(1200, 750);
+        setMinimumSize(new Dimension(1000, 650));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
+        // =========================
         // SIDEBAR
+        // =========================
         JPanel sidebar = new JPanel();
-        sidebar.setBackground(new Color(22, 20, 120));
-        sidebar.setPreferredSize(new Dimension(230, 0));
+        sidebar.setBackground(Color.WHITE);
+        sidebar.setPreferredSize(new Dimension(210, 0));
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+        sidebar.setBorder(BorderFactory.createMatteBorder(
+                0, 0, 0, 1, new Color(225, 228, 235)));
 
-        JLabel logo = new JLabel("  PINJAMBU");
-        logo.setForeground(Color.WHITE);
-        logo.setFont(new Font("Arial", Font.BOLD, 25));
-        logo.setBorder(BorderFactory.createEmptyBorder(30, 10, 40, 10));
+        // LOGO POLINDRA
+        JLabel logoPolindra = new JLabel();
+        java.io.File logoFile =
+                new java.io.File("assets/logo-polindra.jpeg");
 
-        sidebar.add(logo);
+        if (logoFile.exists()) {
+            ImageIcon originalIcon =
+                    new ImageIcon(logoFile.getAbsolutePath());
+
+            Image scaledImage = originalIcon.getImage()
+                    .getScaledInstance(48, 48, Image.SCALE_SMOOTH);
+
+            logoPolindra.setIcon(new ImageIcon(scaledImage));
+        } else {
+            logoPolindra.setText("POLINDRA");
+            System.err.println(
+                    "Logo POLINDRA tidak ditemukan: "
+                    + logoFile.getAbsolutePath());
+        }
+
+        // BRAND PINJAMBU
+        JLabel logoText = new JLabel("PINJAMBU");
+        logoText.setFont(new Font("Arial", Font.BOLD, 19));
+        logoText.setForeground(new Color(22, 20, 120));
+
+        JPanel brandPanel = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 8, 0));
+        brandPanel.setBackground(Color.WHITE);
+        brandPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        brandPanel.setBorder(
+                BorderFactory.createEmptyBorder(20, 12, 25, 5));
+
+        brandPanel.add(logoPolindra);
+        brandPanel.add(logoText);
+
+        sidebar.add(brandPanel);
+
+        // MENU UTAMA
+        JLabel menuTitle = new JLabel("MENU UTAMA");
+        menuTitle.setFont(new Font("Arial", Font.BOLD, 10));
+        menuTitle.setForeground(Color.GRAY);
+        menuTitle.setBorder(
+                BorderFactory.createEmptyBorder(0, 25, 15, 0));
+        menuTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        sidebar.add(menuTitle);
+
         sidebar.add(createMenuButton("Dashboard"));
         sidebar.add(createMenuButton("Data Buku"));
         sidebar.add(createMenuButton("Data Anggota"));
@@ -37,110 +98,320 @@ public class DashboardFrame extends JFrame {
 
         sidebar.add(Box.createVerticalGlue());
 
-        JButton logout = new JButton("Logout");
-        logout.setMaximumSize(new Dimension(190, 45));
-        logout.setAlignmentX(Component.CENTER_ALIGNMENT);
-        logout.setForeground(Color.WHITE);
-        logout.setBackground(new Color(170, 40, 40));
-        sidebar.add(logout);
-        sidebar.add(Box.createVerticalStrut(25));
+        // IDENTITAS PETUGAS
+        JLabel petugas = new JLabel(
+                "<html><b>Petugas Perpustakaan</b><br>"
+                + "<font color='gray'>Petugas</font></html>");
 
+        petugas.setBorder(
+                BorderFactory.createEmptyBorder(15, 20, 15, 10));
+        petugas.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        sidebar.add(petugas);
+
+        // TOMBOL LOGOUT
+        logoutButton.setMaximumSize(new Dimension(170, 38));
+        logoutButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        logoutButton.setForeground(Color.WHITE);
+        logoutButton.setBackground(new Color(170, 40, 40));
+        logoutButton.setFocusPainted(false);
+
+        sidebar.add(logoutButton);
+        sidebar.add(Box.createVerticalStrut(20));
+
+        // =========================
         // CONTENT
+        // =========================
         JPanel content = new JPanel(new BorderLayout(20, 20));
         content.setBackground(new Color(245, 246, 250));
-        content.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+        content.setBorder(
+                BorderFactory.createEmptyBorder(25, 25, 25, 25));
+
+        // HEADER
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
 
         JLabel heading = new JLabel("Dashboard");
         heading.setFont(new Font("Arial", Font.BOLD, 28));
 
-        JLabel welcome = new JLabel("Selamat datang di PINJAMBU");
-        welcome.setFont(new Font("Arial", Font.PLAIN, 14));
+        JLabel welcome = new JLabel(
+                "Ringkasan aktivitas perpustakaan hari ini");
+        welcome.setForeground(Color.GRAY);
 
-        JPanel header = new JPanel(new BorderLayout());
-        header.setOpaque(false);
-        header.add(heading, BorderLayout.NORTH);
-        header.add(welcome, BorderLayout.SOUTH);
+        JPanel headingPanel = new JPanel();
+        headingPanel.setOpaque(false);
+        headingPanel.setLayout(new BoxLayout(
+                headingPanel, BoxLayout.Y_AXIS));
 
+        headingPanel.add(heading);
+        headingPanel.add(Box.createVerticalStrut(5));
+        headingPanel.add(welcome);
+
+        JLabel userInfo = new JLabel("Petugas  •  Petugas");
+        userInfo.setFont(new Font("Arial", Font.BOLD, 13));
+
+        header.add(headingPanel, BorderLayout.WEST);
+        header.add(userInfo, BorderLayout.EAST);
+
+        // =========================
         // STATISTIK
-        JPanel statistics = new JPanel(new GridLayout(1, 3, 15, 0));
+        // =========================
+        JPanel statistics = new JPanel(
+                new GridLayout(1, 4, 12, 0));
         statistics.setOpaque(false);
 
-        statistics.add(createCard("Total Buku", "0"));
-        statistics.add(createCard("Total Anggota", "0"));
-        statistics.add(createCard("Peminjaman Aktif", "0"));
+        JPanel cardBuku = createCard(
+                "Total Buku", "0", "Koleksi terdaftar");
+        totalBukuValue =
+                (JLabel) cardBuku.getClientProperty("valueLabel");
 
-        // TRANSAKSI TERLAMBAT
-        JLabel overdueTitle = new JLabel("Transaksi Terlambat");
-        overdueTitle.setFont(new Font("Arial", Font.BOLD, 20));
+        JPanel cardAnggota = createCard(
+                "Anggota Aktif", "0", "Anggota perpustakaan");
+        anggotaAktifValue =
+                (JLabel) cardAnggota.getClientProperty("valueLabel");
+
+        JPanel cardDipinjam = createCard(
+                "Sedang Dipinjam", "0", "Dalam peminjaman");
+        sedangDipinjamValue =
+                (JLabel) cardDipinjam.getClientProperty("valueLabel");
+
+        JPanel cardTerlambat = createCard(
+                "Terlambat", "0", "Perlu ditindaklanjuti");
+        terlambatValue =
+                (JLabel) cardTerlambat.getClientProperty("valueLabel");
+
+        statistics.add(cardBuku);
+        statistics.add(cardAnggota);
+        statistics.add(cardDipinjam);
+        statistics.add(cardTerlambat);
+
+        // =========================
+        // TRANSAKSI TERBARU
+        // =========================
+        JPanel transactionPanel = new JPanel(
+                new BorderLayout(0, 15));
+
+        transactionPanel.setBackground(Color.WHITE);
+        transactionPanel.setBorder(
+                BorderFactory.createEmptyBorder(18, 18, 18, 18));
+
+        JLabel transactionTitle =
+                new JLabel("Transaksi Terbaru");
+        transactionTitle.setFont(
+                new Font("Arial", Font.BOLD, 18));
 
         String[] columns = {
-            "Kode Transaksi",
-            "Nama Peminjam",
-            "Tanggal Pinjam",
-            "Batas Pengembalian",
-            "Status"
+            "Kode", "Anggota", "Tanggal", "Status"
         };
 
-        DefaultTableModel model = new DefaultTableModel(columns, 0);
-        JTable table = new JTable(model);
-        table.setRowHeight(35);
+        transactionModel = new DefaultTableModel(
+                columns, 0) {
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        JTable table = new JTable(transactionModel);
+        table.setRowHeight(38);
+        table.setFont(new Font("Arial", Font.PLAIN, 12));
+
+        table.getTableHeader().setFont(
+                new Font("Arial", Font.BOLD, 12));
+
+        table.setFillsViewportHeight(true);
 
         JScrollPane scrollPane = new JScrollPane(table);
 
-        JPanel tablePanel = new JPanel(new BorderLayout(0, 15));
-        tablePanel.setBackground(Color.WHITE);
-        tablePanel.setBorder(
-            BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
-        tablePanel.add(overdueTitle, BorderLayout.NORTH);
-        tablePanel.add(scrollPane, BorderLayout.CENTER);
+        transactionPanel.add(
+                transactionTitle, BorderLayout.NORTH);
+        transactionPanel.add(
+                scrollPane, BorderLayout.CENTER);
 
-        JPanel center = new JPanel(new BorderLayout(0, 25));
+        // =========================
+        // BAGIAN BAWAH
+        // =========================
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setOpaque(false);
+        bottom.add(transactionPanel, BorderLayout.CENTER);
+
+        // =========================
+        // SUSUN CONTENT
+        // =========================
+        JPanel center = new JPanel(
+                new BorderLayout(0, 20));
+
         center.setOpaque(false);
+
         center.add(statistics, BorderLayout.NORTH);
-        center.add(tablePanel, BorderLayout.CENTER);
+        center.add(bottom, BorderLayout.CENTER);
 
         content.add(header, BorderLayout.NORTH);
         content.add(center, BorderLayout.CENTER);
 
         add(sidebar, BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
+
+        // Ambil data Dashboard dari API
+        loadDashboard();
     }
 
+    // =========================
+    // METHOD MENU
+    // =========================
     private JButton createMenuButton(String text) {
+
         JButton button = new JButton(text);
-        button.setMaximumSize(new Dimension(220, 48));
+
+        button.setMaximumSize(new Dimension(190, 43));
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
         button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setForeground(Color.WHITE);
-        button.setBackground(new Color(22, 20, 120));
-        button.setBorderPainted(false);
+        button.setForeground(new Color(40, 50, 80));
+        button.setBackground(Color.WHITE);
+
+        button.setBorder(
+                BorderFactory.createEmptyBorder(10, 25, 10, 10));
+
         button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setFont(new Font("Arial", Font.PLAIN, 13));
+
         return button;
     }
 
-    private JPanel createCard(String title, String value) {
+    // =========================
+    // METHOD KARTU STATISTIK
+    // =========================
+    private JPanel createCard(
+            String title, String value, String description) {
+
         JPanel card = new JPanel();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+
+        card.setLayout(new BoxLayout(
+                card, BoxLayout.Y_AXIS));
+
         card.setBackground(Color.WHITE);
-        card.setBorder(
-            BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
+
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        new Color(230, 232, 238)),
+                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
 
         JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("Arial", Font.PLAIN, 15));
+        titleLabel.setForeground(Color.GRAY);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 12));
 
         JLabel valueLabel = new JLabel(value);
-        valueLabel.setFont(new Font("Arial", Font.BOLD, 30));
+        valueLabel.setFont(
+                new Font("Arial", Font.BOLD, 27));
         valueLabel.setForeground(new Color(22, 20, 120));
 
+        JLabel descriptionLabel = new JLabel(description);
+        descriptionLabel.setFont(
+                new Font("Arial", Font.PLAIN, 10));
+        descriptionLabel.setForeground(Color.GRAY);
+
         card.add(titleLabel);
-        card.add(Box.createVerticalStrut(15));
+        card.add(Box.createVerticalStrut(10));
         card.add(valueLabel);
+        card.add(Box.createVerticalStrut(5));
+        card.add(descriptionLabel);
+
+        card.putClientProperty("valueLabel", valueLabel);
 
         return card;
     }
 
+    // =========================
+    // LOAD DATA DASHBOARD
+    // =========================
+    private void loadDashboard() {
+
+        SwingWorker<String, Void> worker =
+                new SwingWorker<String, Void>() {
+
+            @Override
+            protected String doInBackground() throws Exception {
+
+                ApiClient api = new ApiClient();
+
+                return api.get("dashboard");
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+
+                    String response = get();
+
+                    JsonObject root =
+                            new JsonParser().parse(response)
+                                    .getAsJsonObject();
+
+                    if (!root.get("success").getAsBoolean()) {
+                        throw new Exception(
+                                "API Dashboard gagal.");
+                    }
+
+                    JsonObject data =
+                            root.getAsJsonObject("data");
+
+                    // Mengisi statistik
+                    JsonObject summary =
+                            data.getAsJsonObject("summary");
+
+                    totalBukuValue.setText(
+                            summary.get("total_buku").getAsString());
+
+                    anggotaAktifValue.setText(
+                            summary.get("anggota_aktif").getAsString());
+
+                    sedangDipinjamValue.setText(
+                            summary.get("sedang_dipinjam").getAsString());
+
+                    terlambatValue.setText(
+                            summary.get("terlambat").getAsString());
+
+                    // Mengisi tabel transaksi terbaru
+                    transactionModel.setRowCount(0);
+
+                    JsonArray transactions =
+                            data.getAsJsonArray("latest_transactions");
+
+                    for (int i = 0; i < transactions.size(); i++) {
+
+                        JsonObject transaction =
+                                transactions.get(i).getAsJsonObject();
+
+                        transactionModel.addRow(new Object[]{
+                            transaction.get("kode").getAsString(),
+                            transaction.get("anggota").getAsString(),
+                            transaction.get("tanggal").getAsString(),
+                            transaction.get("status").getAsString()
+                        });
+                    }
+
+                } catch (Exception e) {
+
+                    JOptionPane.showMessageDialog(
+                            DashboardFrame.this,
+                            "Gagal mengambil data Dashboard: "
+                                    + e.getMessage(),
+                            "Kesalahan API",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        };
+
+        worker.execute();
+    }
+
+    // =========================
+    // GETTER LOGOUT
+    // =========================
     public JButton getLogoutButton() {
         return logoutButton;
     }
