@@ -3,32 +3,29 @@ import javax.swing.UIManager;
 
 import com.formdev.flatlaf.intellijthemes.FlatLightFlatIJTheme;
 
-import view.PinjambuFrame;
+import controller.LoginController;
+import view.LoginFrame;
 
 public class PinjambuApp {
 
     public static void main(String[] args) {
 
         try {
-
             UIManager.setLookAndFeel(
-                    new FlatLightFlatIJTheme()
+                new FlatLightFlatIJTheme()
             );
 
-        } catch (Exception ex) {
-
-            System.err.println(
-                    "Gagal mengatur tema FlatLaf"
-            );
+        } catch (Exception e) {
+            System.err.println("Gagal mengatur tema FlatLaf.");
         }
 
         SwingUtilities.invokeLater(() -> {
 
-            PinjambuFrame frame =
-                    new PinjambuFrame();
+            LoginFrame frame = new LoginFrame();
+
+            new LoginController(frame);
 
             frame.setVisible(true);
-
         });
     }
 }

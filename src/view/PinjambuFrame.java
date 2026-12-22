@@ -1,33 +1,14 @@
+
 package view;
 
 import api.TransaksiRealtimeHandler;
 import controller.PeminjamanController;
 import controller.PengembalianController;
 import controller.RiwayatTransaksiController;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Image;
+import java.awt.*;
 import java.io.File;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JProgressBar;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.SwingConstants;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import view.tablemodel.MahasiswaTableModel;
 
 public class PinjambuFrame extends JFrame {
 
@@ -52,37 +33,6 @@ public class PinjambuFrame extends JFrame {
 
     private static final Color BORDER =
             new Color(231, 234, 240);
-
-    // =========================================
-    // KOMPATIBILITAS MODUL DATA ANGGOTA
-    // Tidak ditampilkan pada halaman utama.
-    // Dipertahankan agar controller lama
-    // tidak mengalami error.
-    // =========================================
-
-    private final JTextField searchField =
-            new JTextField(25);
-
-    private final JButton addButton =
-            new JButton("Tambah Anggota");
-
-    private final JButton refreshButton =
-            new JButton("Refresh");
-
-    private final JButton deleteButton =
-            new JButton("Hapus");
-
-    private final JLabel totalRecordsLabel =
-            new JLabel("0 Records");
-
-    private final JTable mahasiswaTable =
-            new JTable();
-
-    private final MahasiswaTableModel mahasiswaTableModel =
-            new MahasiswaTableModel();
-
-    private final JProgressBar progressBar =
-            new JProgressBar();
 
     // =========================================
     // PANEL MODUL TRANSAKSI
@@ -113,9 +63,7 @@ public class PinjambuFrame extends JFrame {
     private JButton activeNavigationButton;
 
     private JButton peminjamanButton;
-
     private JButton pengembalianButton;
-
     private JButton riwayatButton;
 
     // =========================================
@@ -138,13 +86,11 @@ public class PinjambuFrame extends JFrame {
 
         initializeUI();
 
-        // Controller riwayat transaksi
         riwayatTransaksiController =
                 new RiwayatTransaksiController(
                         riwayatTransaksiPanel
                 );
 
-        // Controller peminjaman
         peminjamanController =
                 new PeminjamanController(
                         peminjamanPanel,
@@ -152,14 +98,13 @@ public class PinjambuFrame extends JFrame {
                         pengembalianPanel
                 );
 
-        // Controller pengembalian
         pengembalianController =
                 new PengembalianController(
                         pengembalianPanel,
                         riwayatTransaksiController
                 );
 
-        // Koneksi WebSocket khusus transaksi PINJAMBU
+        // Koneksi WebSocket transaksi PINJAMBU.
         realtimeHandler =
                 new TransaksiRealtimeHandler(
                         null,
@@ -186,18 +131,7 @@ public class PinjambuFrame extends JFrame {
 
         getContentPane().setBackground(BG);
 
-        // Kompatibilitas controller lama.
-        mahasiswaTable.setModel(
-                mahasiswaTableModel
-        );
-
-        progressBar.setStringPainted(true);
-
-        progressBar.setString("Siap");
-
-        // =====================================
         // SIDEBAR
-        // =====================================
 
         sidebar.setBackground(Color.WHITE);
 
@@ -226,9 +160,7 @@ public class PinjambuFrame extends JFrame {
                 BorderLayout.SOUTH
         );
 
-        // =====================================
-        // HALAMAN MODUL TRANSAKSI
-        // =====================================
+        // HALAMAN TRANSAKSI
 
         pageContainer.setBackground(BG);
 
@@ -247,15 +179,9 @@ public class PinjambuFrame extends JFrame {
                 "RIWAYAT"
         );
 
-        add(
-                sidebar,
-                BorderLayout.WEST
-        );
+        add(sidebar, BorderLayout.WEST);
 
-        add(
-                pageContainer,
-                BorderLayout.CENTER
-        );
+        add(pageContainer, BorderLayout.CENTER);
 
         setSize(1440, 850);
 
@@ -265,7 +191,6 @@ public class PinjambuFrame extends JFrame {
 
         setLocationRelativeTo(null);
 
-        // Halaman awal aplikasi
         showPage(
                 "PEMINJAMAN",
                 peminjamanButton
@@ -305,9 +230,7 @@ public class PinjambuFrame extends JFrame {
                             Image.SCALE_SMOOTH
                     );
 
-            logo.setIcon(
-                    new ImageIcon(image)
-            );
+            logo.setIcon(new ImageIcon(image));
 
         } else {
 
@@ -335,8 +258,7 @@ public class PinjambuFrame extends JFrame {
                 )
         );
 
-        JLabel name =
-                new JLabel("PINJAMBU");
+        JLabel name = new JLabel("PINJAMBU");
 
         name.setFont(
                 new Font(
@@ -348,8 +270,7 @@ public class PinjambuFrame extends JFrame {
 
         name.setForeground(INDIGO);
 
-        JLabel sub =
-                new JLabel("PERPUSTAKAAN");
+        JLabel sub = new JLabel("PERPUSTAKAAN");
 
         sub.setFont(
                 new Font(
@@ -362,11 +283,9 @@ public class PinjambuFrame extends JFrame {
         sub.setForeground(MUTED);
 
         text.add(name);
-
         text.add(sub);
 
         brand.add(logo);
-
         brand.add(text);
 
         return brand;
@@ -427,8 +346,7 @@ public class PinjambuFrame extends JFrame {
                 new EmptyBorder(12, 10, 12, 10)
         );
 
-        JLabel section =
-                new JLabel("MENU UTAMA");
+        JLabel section = new JLabel("MENU UTAMA");
 
         section.setFont(
                 new Font(
@@ -450,10 +368,6 @@ public class PinjambuFrame extends JFrame {
 
         nav.add(section);
 
-        // =====================================
-        // MENU PEMINJAMAN
-        // =====================================
-
         peminjamanButton =
                 createNavigationButton(
                         "⇄",
@@ -461,20 +375,12 @@ public class PinjambuFrame extends JFrame {
                         "PEMINJAMAN"
                 );
 
-        // =====================================
-        // MENU PENGEMBALIAN
-        // =====================================
-
         pengembalianButton =
                 createNavigationButton(
                         "↶",
                         "Pengembalian",
                         "PENGEMBALIAN"
                 );
-
-        // =====================================
-        // MENU RIWAYAT TRANSAKSI
-        // =====================================
 
         riwayatButton =
                 createNavigationButton(
@@ -501,7 +407,7 @@ public class PinjambuFrame extends JFrame {
     }
 
     // =========================================
-    // MEMBUAT TOMBOL NAVIGASI
+    // TOMBOL NAVIGASI
     // =========================================
 
     private JButton createNavigationButton(
@@ -527,7 +433,6 @@ public class PinjambuFrame extends JFrame {
         );
 
         button.setForeground(NAVY);
-
         button.setBackground(Color.WHITE);
 
         button.setBorder(
@@ -535,7 +440,6 @@ public class PinjambuFrame extends JFrame {
         );
 
         button.setFocusPainted(false);
-
         button.setOpaque(true);
 
         button.setMaximumSize(
@@ -588,9 +492,7 @@ public class PinjambuFrame extends JFrame {
         );
 
         avatar.setOpaque(true);
-
         avatar.setBackground(YELLOW);
-
         avatar.setForeground(INDIGO);
 
         avatar.setFont(
@@ -616,9 +518,8 @@ public class PinjambuFrame extends JFrame {
                 )
         );
 
-        JLabel name = new JLabel(
-                "Petugas Perpustakaan"
-        );
+        JLabel name =
+                new JLabel("Petugas Perpustakaan");
 
         name.setFont(
                 new Font(
@@ -644,11 +545,9 @@ public class PinjambuFrame extends JFrame {
         role.setForeground(MUTED);
 
         info.add(name);
-
         info.add(role);
 
         profile.add(avatar);
-
         profile.add(info);
 
         return profile;
@@ -687,42 +586,6 @@ public class PinjambuFrame extends JFrame {
 
             selectedButton.setForeground(INDIGO);
         }
-    }
-
-    // =========================================
-    // GETTER KOMPATIBILITAS DATA ANGGOTA
-    // =========================================
-
-    public JTextField getSearchField() {
-        return searchField;
-    }
-
-    public JButton getAddButton() {
-        return addButton;
-    }
-
-    public JButton getRefreshButton() {
-        return refreshButton;
-    }
-
-    public JButton getDeleteButton() {
-        return deleteButton;
-    }
-
-    public JTable getMahasiswaTable() {
-        return mahasiswaTable;
-    }
-
-    public MahasiswaTableModel getMahasiswaTableModel() {
-        return mahasiswaTableModel;
-    }
-
-    public JProgressBar getProgressBar() {
-        return progressBar;
-    }
-
-    public JLabel getTotalRecordsLabel() {
-        return totalRecordsLabel;
     }
 
     // =========================================

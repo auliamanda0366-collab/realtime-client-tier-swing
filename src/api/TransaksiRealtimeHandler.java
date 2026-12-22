@@ -199,9 +199,27 @@ public class TransaksiRealtimeHandler {
     // MEMERIKSA STATUS KONEKSI
     // =========================================
 
-    public boolean isConnected() {
+    public synchronized boolean isConnected() {
 
         return wsClient != null
                 && wsClient.isOpen();
+    }
+
+    // =========================================
+    // MEMUTUS KONEKSI WEBSOCKET
+    // =========================================
+
+    public synchronized void disconnect() {
+
+        if (wsClient != null) {
+
+            wsClient.close();
+
+            wsClient = null;
+
+            System.out.println(
+                    "[PINJAMBU] Koneksi WebSocket ditutup."
+            );
+        }
     }
 }
