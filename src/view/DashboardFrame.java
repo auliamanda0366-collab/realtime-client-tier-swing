@@ -1,6 +1,10 @@
 package view;
 
 import api.ApiClient;
+import api.TransaksiRealtimeHandler;
+import controller.PeminjamanController;
+import controller.PengembalianController;
+import controller.RiwayatTransaksiController;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -39,6 +43,16 @@ public class DashboardFrame extends JFrame {
 
     // Model tabel transaksi
     private DefaultTableModel transactionModel;
+
+    // Panel & Controller Modul Transaksi
+    private final PeminjamanPanel peminjamanPanel = new PeminjamanPanel();
+    private final PengembalianPanel pengembalianPanel = new PengembalianPanel();
+    private final RiwayatTransaksiPanel riwayatTransaksiPanel = new RiwayatTransaksiPanel();
+
+    private final PeminjamanController peminjamanController;
+    private final PengembalianController pengembalianController;
+    private final RiwayatTransaksiController riwayatTransaksiController;
+    private final TransaksiRealtimeHandler realtimeHandler;
 
     public DashboardFrame() {
 
@@ -144,14 +158,35 @@ public class DashboardFrame extends JFrame {
         sidebar.add(logoutWrap);
 
         // =================================
+        // INISIALISASI CONTROLLER TRANSAKSI
+        // =================================
+        riwayatTransaksiController = new RiwayatTransaksiController(riwayatTransaksiPanel);
+        peminjamanController = new PeminjamanController(
+            peminjamanPanel,
+            riwayatTransaksiController,
+            pengembalianPanel
+        );
+        pengembalianController = new PengembalianController(
+            pengembalianPanel,
+            riwayatTransaksiController
+        );
+
+        realtimeHandler = new TransaksiRealtimeHandler(
+            null,
+            pengembalianController::refreshData,
+            riwayatTransaksiController::refreshData
+        );
+        realtimeHandler.connect();
+
+        // =================================
         // HALAMAN KONTEN
         // =================================
         mainPanel.add(createDashboardPanel(), "dashboard");
         mainPanel.add(new DataBukuPanel(), "buku");
         mainPanel.add(new DataAnggotaPanel(), "anggota");
-        mainPanel.add(createPlaceholder("Peminjaman"), "peminjaman");
-        mainPanel.add(createPlaceholder("Pengembalian"), "pengembalian");
-        mainPanel.add(createPlaceholder("Riwayat Transaksi"), "riwayat");
+        mainPanel.add(peminjamanPanel, "peminjaman");
+        mainPanel.add(pengembalianPanel, "pengembalian");
+        mainPanel.add(riwayatTransaksiPanel, "riwayat");
 
         add(sidebar, BorderLayout.WEST);
         add(mainPanel, BorderLayout.CENTER);
@@ -423,31 +458,6 @@ public class DashboardFrame extends JFrame {
         return card;
     }
 
-    private JPanel createPlaceholder(String title) {
-        JPanel panel = new JPanel(new BorderLayout(0, 18));
-        panel.setBackground(PinjambuStyle.BG);
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 26, 24, 26));
-
-        JPanel topSection = new JPanel();
-        topSection.setOpaque(false);
-        topSection.setLayout(new BoxLayout(topSection, BoxLayout.Y_AXIS));
-
-        JPanel crumb = PinjambuStyle.breadcrumb("Perpustakaan / PINJAMBU");
-        crumb.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel label = new JLabel(title);
-        label.setFont(new Font("SansSerif", Font.BOLD, 25));
-        label.setForeground(PinjambuStyle.TEXT);
-        label.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        topSection.add(crumb);
-        topSection.add(Box.createVerticalStrut(12));
-        topSection.add(label);
-
-        panel.add(topSection, BorderLayout.NORTH);
-        return panel;
-    }
-
     // =========================
     // LOAD DATA DASHBOARD
     // =========================
@@ -496,6 +506,14 @@ public class DashboardFrame extends JFrame {
                 }
             }
         }.execute();
+    }
+
+    @Override
+    public void dispose() {
+        if (realtimeHandler != null) {
+            realtimeHandler.disconnect();
+        }
+        super.dispose();
     }
 
     public JButton getLogoutButton() {

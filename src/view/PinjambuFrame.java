@@ -1,163 +1,621 @@
 package view;
 
+import api.TransaksiRealtimeHandler;
+import controller.PeminjamanController;
+import controller.PengembalianController;
+import controller.RiwayatTransaksiController;
 import java.awt.*;
+import java.io.File;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class PinjambuFrame extends JFrame {
 
-    private final CardLayout layout = new CardLayout();
-    private final JPanel pages = new JPanel(layout);
+    // =========================================
+    // WARNA TAMPILAN
+    // =========================================
+
+    private static final Color NAVY =
+            new Color(31, 42, 85);
+
+    private static final Color INDIGO =
+            new Color(26, 20, 125);
+
+    private static final Color BG =
+            new Color(244, 245, 250);
+
+    private static final Color YELLOW =
+            new Color(255, 244, 166);
+
+    private static final Color MUTED =
+            new Color(132, 142, 158);
+
+    private static final Color BORDER =
+            new Color(231, 234, 240);
+
+    // =========================================
+    // PANEL MODUL TRANSAKSI
+    // =========================================
+
+    private final PeminjamanPanel peminjamanPanel =
+            new PeminjamanPanel();
+
+    private final PengembalianPanel pengembalianPanel =
+            new PengembalianPanel();
+
+    private final RiwayatTransaksiPanel riwayatTransaksiPanel =
+            new RiwayatTransaksiPanel();
+
+    // =========================================
+    // NAVIGASI
+    // =========================================
+
+    private final CardLayout cardLayout =
+            new CardLayout();
+
+    private final JPanel pageContainer =
+            new JPanel(cardLayout);
+
+    private final JPanel sidebar =
+            new JPanel(new BorderLayout());
+
+    private JButton activeNavigationButton;
+
+    private JButton peminjamanButton;
+    private JButton pengembalianButton;
+    private JButton riwayatButton;
+
+    // =========================================
+    // CONTROLLER TRANSAKSI
+    // =========================================
+
+    private final PeminjamanController peminjamanController;
+
+    private final PengembalianController pengembalianController;
+
+    private final RiwayatTransaksiController riwayatTransaksiController;
+
+    private final TransaksiRealtimeHandler realtimeHandler;
+
+    // =========================================
+    // CONSTRUCTOR
+    // =========================================
 
     public PinjambuFrame() {
 
-        setTitle("PINJAMBU - Perpustakaan");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        initializeUI();
 
-        setSize(1180, 720);
-        setMinimumSize(new Dimension(950, 620));
-        setLocationRelativeTo(null);
+        riwayatTransaksiController =
+                new RiwayatTransaksiController(
+                        riwayatTransaksiPanel
+                );
+
+        peminjamanController =
+                new PeminjamanController(
+                        peminjamanPanel,
+                        riwayatTransaksiController,
+                        pengembalianPanel
+                );
+
+        pengembalianController =
+                new PengembalianController(
+                        pengembalianPanel,
+                        riwayatTransaksiController
+                );
+
+        // Koneksi WebSocket transaksi PINJAMBU.
+        realtimeHandler =
+                new TransaksiRealtimeHandler(
+                        null,
+                        pengembalianController::refreshData,
+                        riwayatTransaksiController::refreshData
+                );
+
+        realtimeHandler.connect();
+    }
+
+    // =========================================
+    // INITIALIZE UI
+    // =========================================
+
+    private void initializeUI() {
+
+        setTitle("PINJAMBU - Sistem Perpustakaan");
+
+        setDefaultCloseOperation(
+                JFrame.EXIT_ON_CLOSE
+        );
 
         setLayout(new BorderLayout());
 
-        JPanel side = new JPanel();
+        getContentPane().setBackground(BG);
 
-        side.setBackground(Color.WHITE);
-        side.setPreferredSize(new Dimension(185, 0));
+        // SIDEBAR
 
-        side.setBorder(
-            BorderFactory.createMatteBorder(
-                0, 0, 0, 1,
-                new Color(231, 234, 240)
-            )
+        sidebar.setBackground(Color.WHITE);
+
+        sidebar.setPreferredSize(
+                new Dimension(198, 0)
         );
 
-        side.setLayout(
-            new BoxLayout(side, BoxLayout.Y_AXIS)
+        sidebar.setBorder(
+                BorderFactory.createMatteBorder(
+                        0, 0, 0, 1, BORDER
+                )
         );
 
-        JLabel brand = new JLabel(
-            "<html><b>◉ PINJAMBU</b><br>"
-            + "<small>　　 PERPUSTAKAAN</small></html>"
+        sidebar.add(
+                createBrandPanel(),
+                BorderLayout.NORTH
         );
 
-        brand.setForeground(PinjambuStyle.NAVY);
-        brand.setFont(new Font("SansSerif", Font.BOLD, 17));
-        brand.setBorder(
-            new EmptyBorder(22, 15, 28, 5)
+        sidebar.add(
+                createNavigationPanel(),
+                BorderLayout.CENTER
         );
 
-        side.add(brand);
-
-        JLabel menu = new JLabel("MENU UTAMA");
-
-        menu.setFont(new Font("SansSerif", Font.BOLD, 10));
-        menu.setForeground(PinjambuStyle.MUTED);
-
-        menu.setBorder(
-            new EmptyBorder(0, 16, 12, 0)
+        sidebar.add(
+                createProfilePanel(),
+                BorderLayout.SOUTH
         );
 
-        side.add(menu);
+        // HALAMAN TRANSAKSI
 
-        nav(side, "Dashboard", "dashboard");
-        nav(side, "Data Buku", "buku");
-        nav(side, "Data Anggota", "anggota");
-        nav(side, "Peminjaman", "dashboard");
-        nav(side, "Pengembalian", "dashboard");
-        nav(side, "Riwayat Transaksi", "dashboard");
+        pageContainer.setBackground(BG);
 
-        side.add(Box.createVerticalGlue());
-
-        JLabel user = new JLabel(
-            "<html><b>Petugas Perpustakaan</b><br>"
-            + "<small>Administrator</small></html>"
+        pageContainer.add(
+                peminjamanPanel,
+                "PEMINJAMAN"
         );
 
-        user.setBorder(
-            new EmptyBorder(20, 15, 25, 5)
+        pageContainer.add(
+                pengembalianPanel,
+                "PENGEMBALIAN"
         );
 
-        side.add(user);
-
-        pages.add(
-            placeholder("Dashboard"),
-            "dashboard"
+        pageContainer.add(
+                riwayatTransaksiPanel,
+                "RIWAYAT"
         );
 
-        pages.add(
-            new DataBukuPanel(),
-            "buku"
+        add(sidebar, BorderLayout.WEST);
+
+        add(pageContainer, BorderLayout.CENTER);
+
+        setSize(1440, 850);
+
+        setMinimumSize(
+                new Dimension(1120, 700)
         );
 
-        pages.add(
-            new DataAnggotaPanel(),
-            "anggota"
+        setLocationRelativeTo(null);
+
+        showPage(
+                "PEMINJAMAN",
+                peminjamanButton
         );
-
-        add(side, BorderLayout.WEST);
-        add(pages, BorderLayout.CENTER);
-
-        layout.show(pages, "buku");
     }
 
-    private void nav(
-        JPanel panel,
-        String text,
-        String key
+    // =========================================
+    // BRAND DAN LOGO
+    // =========================================
+
+    private JPanel createBrandPanel() {
+
+        JPanel brand = new JPanel(
+                new FlowLayout(
+                        FlowLayout.LEFT,
+                        12,
+                        18
+                )
+        );
+
+        brand.setBackground(Color.WHITE);
+
+        brand.setBorder(
+                new EmptyBorder(2, 14, 8, 8)
+        );
+
+        JLabel logo = new JLabel();
+
+        ImageIcon icon = loadLogo();
+
+        if (icon != null) {
+
+            Image image = icon.getImage()
+                    .getScaledInstance(
+                            42,
+                            42,
+                            Image.SCALE_SMOOTH
+                    );
+
+            logo.setIcon(new ImageIcon(image));
+
+        } else {
+
+            logo.setText("P");
+
+            logo.setFont(
+                    new Font(
+                            "SansSerif",
+                            Font.BOLD,
+                            25
+                    )
+            );
+
+            logo.setForeground(INDIGO);
+        }
+
+        JPanel text = new JPanel();
+
+        text.setOpaque(false);
+
+        text.setLayout(
+                new BoxLayout(
+                        text,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        JLabel name = new JLabel("PINJAMBU");
+
+        name.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        17
+                )
+        );
+
+        name.setForeground(INDIGO);
+
+        JLabel sub = new JLabel("PERPUSTAKAAN");
+
+        sub.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.PLAIN,
+                        9
+                )
+        );
+
+        sub.setForeground(MUTED);
+
+        text.add(name);
+        text.add(sub);
+
+        brand.add(logo);
+        brand.add(text);
+
+        return brand;
+    }
+
+    // =========================================
+    // LOAD LOGO
+    // =========================================
+
+    private ImageIcon loadLogo() {
+
+        try {
+
+            java.net.URL resource =
+                    getClass().getResource(
+                            "/assets/polin.jpg"
+                    );
+
+            if (resource != null) {
+
+                return new ImageIcon(resource);
+            }
+
+            File file =
+                    new File("src/assets/polin.jpg");
+
+            if (file.exists()) {
+
+                return new ImageIcon(
+                        file.getAbsolutePath()
+                );
+            }
+
+        } catch (Exception ignored) {
+        }
+
+        return null;
+    }
+
+    // =========================================
+    // SIDEBAR NAVIGATION
+    // =========================================
+
+    private JPanel createNavigationPanel() {
+
+        JPanel nav = new JPanel();
+
+        nav.setBackground(Color.WHITE);
+
+        nav.setLayout(
+                new BoxLayout(
+                        nav,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        nav.setBorder(
+                new EmptyBorder(12, 10, 12, 10)
+        );
+
+        JLabel section = new JLabel("MENU UTAMA");
+
+        section.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        9
+                )
+        );
+
+        section.setForeground(MUTED);
+
+        section.setBorder(
+                new EmptyBorder(4, 12, 12, 0)
+        );
+
+        section.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        nav.add(section);
+
+        peminjamanButton =
+                createNavigationButton(
+                        "⇄",
+                        "Peminjaman",
+                        "PEMINJAMAN"
+                );
+
+        pengembalianButton =
+                createNavigationButton(
+                        "↶",
+                        "Pengembalian",
+                        "PENGEMBALIAN"
+                );
+
+        riwayatButton =
+                createNavigationButton(
+                        "◷",
+                        "Riwayat Transaksi",
+                        "RIWAYAT"
+                );
+
+        nav.add(peminjamanButton);
+
+        nav.add(
+                Box.createVerticalStrut(5)
+        );
+
+        nav.add(pengembalianButton);
+
+        nav.add(
+                Box.createVerticalStrut(5)
+        );
+
+        nav.add(riwayatButton);
+
+        return nav;
+    }
+
+    // =========================================
+    // TOMBOL NAVIGASI
+    // =========================================
+
+    private JButton createNavigationButton(
+            String icon,
+            String label,
+            String page
     ) {
 
-        JButton b = new JButton(text);
-
-        b.setHorizontalAlignment(
-            SwingConstants.LEFT
+        JButton button = new JButton(
+                icon + "    " + label
         );
 
-        b.setFont(
-            new Font("SansSerif", Font.BOLD, 12)
+        button.setHorizontalAlignment(
+                SwingConstants.LEFT
         );
 
-        b.setForeground(PinjambuStyle.TEXT);
-        b.setBackground(Color.WHITE);
-        b.setFocusPainted(false);
-
-        b.setBorder(
-            new EmptyBorder(12, 16, 12, 8)
+        button.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        11
+                )
         );
 
-        b.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 42)
+        button.setForeground(NAVY);
+        button.setBackground(Color.WHITE);
+
+        button.setBorder(
+                new EmptyBorder(12, 12, 12, 8)
         );
 
-        b.addActionListener(
-            e -> layout.show(pages, key)
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+
+        button.setMaximumSize(
+                new Dimension(
+                        Integer.MAX_VALUE,
+                        42
+                )
         );
 
-        panel.add(b);
+        button.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        button.setCursor(
+                Cursor.getPredefinedCursor(
+                        Cursor.HAND_CURSOR
+                )
+        );
+
+        button.addActionListener(
+                e -> showPage(page, button)
+        );
+
+        return button;
     }
 
-    private JPanel placeholder(String s) {
+    // =========================================
+    // PROFIL PETUGAS
+    // =========================================
 
-        JPanel p = new JPanel(new BorderLayout());
+    private JPanel createProfilePanel() {
 
-        p.setBackground(PinjambuStyle.BG);
-
-        JLabel l = new JLabel(
-            s + " - halaman contoh"
+        JPanel profile = new JPanel(
+                new FlowLayout(
+                        FlowLayout.LEFT,
+                        10,
+                        15
+                )
         );
 
-        l.setFont(
-            new Font("SansSerif", Font.BOLD, 24)
+        profile.setBackground(Color.WHITE);
+
+        profile.setBorder(
+                new EmptyBorder(8, 12, 12, 8)
         );
 
-        l.setForeground(PinjambuStyle.TEXT);
-
-        l.setBorder(
-            new EmptyBorder(30, 30, 30, 30)
+        JLabel avatar = new JLabel(
+                "A",
+                SwingConstants.CENTER
         );
 
-        p.add(l, BorderLayout.NORTH);
+        avatar.setOpaque(true);
+        avatar.setBackground(YELLOW);
+        avatar.setForeground(INDIGO);
 
-        return p;
+        avatar.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        16
+                )
+        );
+
+        avatar.setPreferredSize(
+                new Dimension(34, 34)
+        );
+
+        JPanel info = new JPanel();
+
+        info.setOpaque(false);
+
+        info.setLayout(
+                new BoxLayout(
+                        info,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        JLabel name =
+                new JLabel("Petugas Perpustakaan");
+
+        name.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        10
+                )
+        );
+
+        name.setForeground(NAVY);
+
+        JLabel role =
+                new JLabel("Administrator");
+
+        role.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.PLAIN,
+                        9
+                )
+        );
+
+        role.setForeground(MUTED);
+
+        info.add(name);
+        info.add(role);
+
+        profile.add(avatar);
+        profile.add(info);
+
+        return profile;
+    }
+
+    // =========================================
+    // PINDAH HALAMAN
+    // =========================================
+
+    private void showPage(
+            String page,
+            JButton selectedButton
+    ) {
+
+        cardLayout.show(
+                pageContainer,
+                page
+        );
+
+        if (activeNavigationButton != null) {
+
+            activeNavigationButton.setBackground(
+                    Color.WHITE
+            );
+
+            activeNavigationButton.setForeground(
+                    NAVY
+            );
+        }
+
+        activeNavigationButton = selectedButton;
+
+        if (selectedButton != null) {
+
+            selectedButton.setBackground(YELLOW);
+
+            selectedButton.setForeground(INDIGO);
+        }
+    }
+
+    // =========================================
+    // GETTER PANEL TRANSAKSI
+    // =========================================
+
+    public PeminjamanPanel getPeminjamanPanel() {
+        return peminjamanPanel;
+    }
+
+    public PengembalianPanel getPengembalianPanel() {
+        return pengembalianPanel;
+    }
+
+    public RiwayatTransaksiPanel getRiwayatTransaksiPanel() {
+        return riwayatTransaksiPanel;
+    }
+
+    // =========================================
+    // GETTER CONTROLLER TRANSAKSI
+    // =========================================
+
+    public PeminjamanController getPeminjamanController() {
+        return peminjamanController;
+    }
+
+    public PengembalianController getPengembalianController() {
+        return pengembalianController;
+    }
+
+    public RiwayatTransaksiController getRiwayatTransaksiController() {
+        return riwayatTransaksiController;
     }
 }
