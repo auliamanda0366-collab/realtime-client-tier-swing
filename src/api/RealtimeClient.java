@@ -12,9 +12,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 public final class RealtimeClient {
+
     private static RealtimeClient instance;
 
-    private final Map<String, List<Runnable>> listeners = new ConcurrentHashMap<>();
+    private final Map<String, List<Runnable>> listeners =
+            new ConcurrentHashMap<>();
+
     private WebSocketClientHandler wsClient;
 
     private RealtimeClient() {
@@ -28,32 +31,65 @@ public final class RealtimeClient {
         return instance;
     }
 
-    public void on(String event, Runnable callback) {
-        listeners.computeIfAbsent(event, k -> new CopyOnWriteArrayList<>()).add(callback);
-    }
-
     private void connect() {
         try {
-            wsClient = new WebSocketClientHandler(new URI(ApiConfig.WS_URL), this::dispatch);
+            URI uri = new URI(ApiConfig.WS_URL);
+
+            wsClient = new WebSocketClientHandler(
+                    uri,
+                    this::dispatch
+            );
+
             wsClient.connect();
+
         } catch (Exception e) {
-            System.err.println("WebSocket init failed: " + e.getMessage());
+            System.err.println(
+                    "WebSocket init failed: " + e.getMessage()
+            );
         }
+    }
+
+    public void on(String event, Runnable callback) {
+        listeners.computeIfAbsent(
+                event,
+                key -> new CopyOnWriteArrayList<>()
+        ).add(callback);
     }
 
     private void dispatch(String rawMessage) {
         try {
-            JsonObject obj = JsonParser.parseString(rawMessage).getAsJsonObject();
-            String event = obj.has("event") && !obj.get("event").isJsonNull()
-                ? obj.get("event").getAsString()
-                : "";
+            System.out.println(
+                    "Pesan WebSocket diterima: " + rawMessage
+            );
+
+            JsonObject obj = JsonParser
+                    .parseString(rawMessage)
+                    .getAsJsonObject();
+
+            String event = obj.has("event")
+                    && !obj.get("event").isJsonNull()
+                    ? obj.get("event").getAsString()
+                    : "";
+
+            System.out.println("Event diterima: " + event);
+
             List<Runnable> callbacks = listeners.get(event);
+
             if (callbacks != null) {
-                for (Runnable cb : callbacks) {
-                    SwingUtilities.invokeLater(cb);
+                for (Runnable callback : callbacks) {
+                    SwingUtilities.invokeLater(callback);
                 }
+            } else {
+                System.out.println(
+                        "Belum ada listener untuk event: " + event
+                );
             }
-        } catch (Exception ignored) {
+
+        } catch (Exception e) {
+            System.err.println(
+                    "Gagal memproses pesan WebSocket: "
+                    + e.getMessage()
+            );
         }
     }
 }
