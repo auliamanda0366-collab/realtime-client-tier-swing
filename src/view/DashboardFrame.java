@@ -8,12 +8,8 @@ import com.google.gson.JsonParser;
 import java.awt.*;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -222,58 +218,7 @@ public class DashboardFrame extends JFrame {
     }
 
     private Icon createBrandIcon() {
-        BufferedImage loaded = null;
-        try {
-            try (InputStream in = getClass().getResourceAsStream("/assets/logo-polindra.jpg")) {
-                if (in != null) {
-                    loaded = ImageIO.read(in);
-                }
-            }
-            if (loaded == null) {
-                File f1 = new File("src/assets/logo-polindra.jpg");
-                File f2 = new File("assets/logo-polindra.jpeg");
-                if (f1.exists()) {
-                    loaded = ImageIO.read(f1);
-                } else if (f2.exists()) {
-                    loaded = ImageIO.read(f2);
-                }
-            }
-        } catch (Exception ignored) {
-        }
-
-        final BufferedImage logoImg = loaded;
-        final int size = 38;
-
-        return new Icon() {
-            @Override
-            public void paintIcon(Component c, Graphics g, int x, int y) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-                g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-
-                if (logoImg != null) {
-                    g2.setClip(new Ellipse2D.Double(x, y, size, size));
-                    g2.drawImage(logoImg, x, y, size, size, null);
-                } else {
-                    g2.setColor(new Color(245, 200, 35));
-                    g2.fill(new Ellipse2D.Double(x, y, size, size));
-                    g2.setColor(PinjambuStyle.NAVY);
-                    g2.fill(new Ellipse2D.Double(x + 4, y + 4, size - 8, size - 8));
-                }
-                g2.dispose();
-            }
-
-            @Override
-            public int getIconWidth() {
-                return size;
-            }
-
-            @Override
-            public int getIconHeight() {
-                return size;
-            }
-        };
+        return PinjambuStyle.polindraLogo(38);
     }
 
     private Icon createAvatarIcon() {

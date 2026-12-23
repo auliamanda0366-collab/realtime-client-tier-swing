@@ -2,7 +2,6 @@
 package view;
 
 import java.awt.*;
-import java.io.File;
 import javax.swing.*;
 import net.miginfocom.swing.MigLayout;
 
@@ -35,26 +34,8 @@ public class LoginFrame extends JFrame {
 
         leftPanel.setBackground(new Color(22, 20, 120));
 
-        // LOGO POLINDRA
-        JLabel logoImageLabel = new JLabel();
-
-        File logoFile = new File("assets/logo-polindra.jpeg");
-
-        if (logoFile.exists()) {
-            ImageIcon originalIcon = new ImageIcon(
-                logoFile.getAbsolutePath()
-            );
-
-            Image logoImage = originalIcon.getImage()
-                .getScaledInstance(50, 50, Image.SCALE_SMOOTH);
-
-            logoImageLabel.setIcon(new ImageIcon(logoImage));
-        } else {
-            System.err.println(
-                "Logo POLINDRA tidak ditemukan: "
-                + logoFile.getAbsolutePath()
-            );
-        }
+        // LOGO POLINDRA (tanpa background putih)
+        JLabel logoImageLabel = new JLabel(PinjambuStyle.polindraLogo(52));
 
         // NAMA APLIKASI
         JLabel logoText = new JLabel("PINJAMBU");
